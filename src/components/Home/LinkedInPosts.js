@@ -1,0 +1,92 @@
+import React, { useEffect, useContext } from "react";
+import { FaLinkedin } from "react-icons/fa";
+import Loader from "../Loader";
+import GeneralContext from "../../context/GeneralContext";
+
+const LinkedInPosts = () => {
+  const { fetchCompany, fetchLinkedInPosts, company, linkedInPosts } =
+    useContext(GeneralContext);
+
+  useEffect(() => {
+    fetchCompany();
+    fetchLinkedInPosts();
+    //eslint-disable-next-line
+  }, []);
+
+  const getCompanyPfp = (name) => {
+    return company && company.name === name ? company.pfp : null;
+  };
+
+  return (
+    <section className="relative py-10 text-white transition-all">
+      {/* Dark background */}
+      <div className="absolute inset-0 w-full h-full bg-gray-900 z-0"></div>
+
+      {/* Header */}
+      <div className="relative z-10 max-w-6xl mx-auto text-center mb-8">
+        <h2 className="text-3xl font-extrabold text-blue-400 text-shadow-lg mb-20">
+          LinkedIn Posts
+        </h2>
+      </div>
+
+      {/* Posts Grid */}
+      {linkedInPosts?.length ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto relative z-10">
+          {linkedInPosts?.map((post, index) => (
+            <div
+              key={index}
+              className="p-5 rounded-lg shadow-sm hover:shadow-md transition-shadow bg-blue-100 text-gray-900 border border-gray-200 animate-fadeIn"
+            >
+              <div className="flex items-center mb-4">
+                <div className="w-14 h-14 flex items-center justify-center bg-blue-500 rounded-full overflow-hidden">
+                  {getCompanyPfp(post.name) ? (
+                    <img
+                      src={getCompanyPfp(post.name)}
+                      alt={post.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <FaLinkedin className="w-7 h-7 text-white" />
+                  )}
+                </div>
+                <div className="ml-4">
+                  <h2 className="text-xl font-semibold">{post.name}</h2>
+                  {/* Show that it's reposted by the retrieved company name */}
+                  {company && post.name !== company.name && (
+                    <p className="text-sm text-gray-500">
+                      Reposted by {company.name}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Post Content */}
+              <p className="text-gray-700 text-left mb-4 line-clamp-5">
+                {post.content}
+              </p>
+
+              {/* Post Footer */}
+              <div className="flex justify-between items-center">
+                <a
+                  href={post.permalink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-700 font-medium hover:underline"
+                >
+                  Read More
+                </a>
+                <p className="text-sm text-gray-600">
+                  {post.post_date} | {post.engagement_count} Likes
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <Loader style={{ margin: "auto" }} />
+      )}
+    </section>
+  );
+};
+
+export default LinkedInPosts;
